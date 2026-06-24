@@ -1,0 +1,8 @@
+﻿.env
+venv/
+.venv/
+__pycache__/
+*.pyc
+quota_state.json
+quota_state.json.tmp
+.ruff_cache/

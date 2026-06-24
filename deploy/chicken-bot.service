@@ -1,0 +1,36 @@
+[Unit]
+Description=NecroVision - Chicken Necropsy Telegram Bot (Gemini)
+# รอให้เน็ตพร้อมก่อนค่อยเริ่ม (bot ต้องต่อ Telegram + Gemini)
+After=network-online.target
+Wants=network-online.target
+# กัน restart loop เผาเครื่อง: crash เกิน 5 ครั้งใน 60 วิ จะหยุดเอง
+# (ต้องอยู่ใน [Unit] ถึงจะมีผล)
+StartLimitIntervalSec=60
+StartLimitBurst=5
+
+[Service]
+Type=simple
+# __USER__ และ __APPDIR__ จะถูกแทนค่าโดย install.sh
+User=__USER__
+# รันจาก src/ เพื่อให้ import prompts, ratelimit และไฟล์ quota_state.json ทำงานถูก
+WorkingDirectory=__APPDIR__/src
+EnvironmentFile=__APPDIR__/.env
+# เก็บไฟล์โควต้าไว้ที่ราก project (คงอยู่ข้ามการ restart)
+Environment=QUOTA_STATE_PATH=__APPDIR__/quota_state.json
+ExecStart=__APPDIR__/.venv/bin/python -u __APPDIR__/src/bot.py
+
+# --- Auto-restart ---
+Restart=always
+RestartSec=5
+
+# --- Log: stdout/stderr เข้า journald (อ่านด้วย journalctl) ---
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=chicken-bot
+
+# --- Hardening เบาๆ ---
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
